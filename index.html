@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TableLoop – AI Loyalty & WhatsApp Marketing for Restaurants</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-dim: #8B6E2E;
+    --black: #0A0806;
+    --dark: #110E09;
+    --dark2: #1A1610;
+    --dark3: #232018;
+    --warm-white: #F5F0E8;
+    --muted: #7A7060;
+    --green: #4CAF7D;
+    --red: #E05A5A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--warm-white);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    padding: 20px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(to bottom, rgba(10,8,6,0.95), transparent);
+    backdrop-filter: blur(8px);
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+  .logo span { color: var(--warm-white); }
+  nav ul { list-style: none; display: flex; gap: 36px; }
+  nav ul a { color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 500; letter-spacing: 0.5px; transition: color 0.3s; }
+  nav ul a:hover { color: var(--gold); }
+  .nav-cta {
+    background: var(--gold); color: var(--black);
+    border: none; padding: 10px 24px; border-radius: 4px;
+    font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.85rem;
+    cursor: pointer; transition: background 0.3s; letter-spacing: 0.5px;
+  }
+  .nav-cta:hover { background: var(--gold-light); }
+
+  /* ===== HERO ===== */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding: 120px 60px 80px;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 70% 50%, rgba(201,168,76,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(201,168,76,0.05) 0%, transparent 50%),
+      linear-gradient(135deg, #0A0806 0%, #1A1208 50%, #0A0806 100%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: 
+      linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 680px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 20px; padding: 6px 16px;
+    font-size: 0.78rem; color: var(--gold); letter-spacing: 1px; font-weight: 500;
+    margin-bottom: 32px;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-badge::before { content: '●'; font-size: 0.5rem; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 5vw, 4.2rem);
+    font-weight: 900; line-height: 1.1;
+    color: var(--warm-white);
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  h1 em { color: var(--gold); font-style: normal; }
+  .hero-sub {
+    font-size: 1.05rem; color: var(--muted); line-height: 1.7;
+    max-width: 520px; margin-bottom: 40px;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+  .hero-btns { display: flex; gap: 16px; animation: fadeUp 0.8s 0.3s ease both; }
+  .btn-primary {
+    background: var(--gold); color: var(--black);
+    border: none; padding: 14px 32px; border-radius: 4px;
+    font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.95rem;
+    cursor: pointer; transition: all 0.3s; letter-spacing: 0.3px;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); box-shadow: 0 8px 30px rgba(201,168,76,0.3); }
+  .btn-outline {
+    background: transparent; color: var(--warm-white);
+    border: 1px solid rgba(245,240,232,0.2); padding: 14px 32px; border-radius: 4px;
+    font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.95rem;
+    cursor: pointer; transition: all 0.3s;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  .hero-stats {
+    position: absolute; right: 60px; top: 50%;
+    transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 20px;
+    animation: fadeLeft 0.8s 0.4s ease both;
+  }
+  .stat-card {
+    background: rgba(26,22,16,0.8); border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 12px; padding: 20px 24px; min-width: 200px;
+    backdrop-filter: blur(12px);
+  }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--gold); font-weight: 700; }
+  .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 4px; letter-spacing: 0.5px; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeLeft { from{opacity:0;transform:translate(30px,-50%)} to{opacity:1;transform:translate(0,-50%)} }
+
+  /* ===== SECTIONS ===== */
+  section { padding: 100px 60px; }
+  .section-tag {
+    font-size: 0.75rem; letter-spacing: 2px; color: var(--gold);
+    text-transform: uppercase; font-weight: 600; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-tag::before { content:''; width:30px; height:1px; background:var(--gold); }
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 3.5vw, 3rem); font-weight: 700;
+    line-height: 1.2; margin-bottom: 16px;
+  }
+  h2 em { color: var(--gold); font-style: normal; }
+  .section-sub { color: var(--muted); font-size: 1rem; line-height: 1.7; max-width: 500px; }
+
+  /* ===== PROBLEM ===== */
+  #problem { background: var(--dark); }
+  .problem-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .problem-stat {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(4rem, 8vw, 7rem); font-weight: 900;
+    color: var(--gold); line-height: 1; margin-bottom: 16px;
+    position: relative;
+  }
+  .problem-desc { font-size: 1.3rem; color: var(--warm-white); font-weight: 400; line-height: 1.5; }
+  .problems-list { display: flex; flex-direction: column; gap: 16px; margin-top: 40px; }
+  .problem-item {
+    display: flex; align-items: center; gap: 16px;
+    background: rgba(255,80,80,0.06); border: 1px solid rgba(255,80,80,0.12);
+    border-radius: 10px; padding: 16px 20px;
+  }
+  .problem-icon { font-size: 1.3rem; }
+  .problem-text { color: var(--warm-white); font-size: 0.95rem; }
+  .solution-arrow {
+    text-align: center; font-size: 2rem; color: var(--gold); margin: 40px 0;
+  }
+  .solution-box {
+    background: linear-gradient(135deg, rgba(201,168,76,0.1), rgba(201,168,76,0.05));
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 12px; padding: 24px 28px;
+    font-size: 1rem; color: var(--warm-white); line-height: 1.7;
+  }
+  .solution-box strong { color: var(--gold); }
+
+  /* ===== HOW IT WORKS ===== */
+  #how { background: var(--black); }
+  .steps { display: flex; flex-direction: column; gap: 60px; margin-top: 60px; }
+  .step { display: grid; grid-template-columns: 60px 1fr 1fr; gap: 40px; align-items: start; }
+  .step-num {
+    font-family: 'Playfair Display', serif; font-size: 3rem; font-weight: 900;
+    color: rgba(201,168,76,0.2); line-height: 1; padding-top: 4px;
+  }
+  .step-info h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 12px; }
+  .step-info p { color: var(--muted); line-height: 1.7; font-size: 0.95rem; }
+
+  /* Mini table */
+  .mini-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  .mini-table th {
+    background: rgba(201,168,76,0.1); color: var(--gold);
+    font-size: 0.75rem; letter-spacing: 1px; text-transform: uppercase;
+    padding: 10px 14px; text-align: left; font-weight: 600;
+  }
+  .mini-table td { padding: 10px 14px; font-size: 0.9rem; color: var(--warm-white); border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .mini-table tr:last-child td { border-bottom: none; }
+  .card-dark {
+    background: var(--dark2); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px; overflow: hidden;
+  }
+  .points-badge {
+    display: inline-block;
+    background: rgba(201,168,76,0.15); color: var(--gold);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 6px; padding: 4px 10px; font-size: 0.85rem; font-weight: 600;
+  }
+
+  /* Wallet card */
+  .wallet-card {
+    background: linear-gradient(135deg, #1E1A10, #2A2412);
+    border: 1px solid rgba(201,168,76,0.25); border-radius: 16px; padding: 28px;
+  }
+  .wallet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .wallet-title { font-size: 0.75rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .wallet-logo { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 0.9rem; }
+  .wallet-points { font-family: 'Playfair Display', serif; font-size: 3.5rem; font-weight: 700; color: var(--gold); }
+  .wallet-sub { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+  .wallet-reward {
+    margin-top: 24px; background: rgba(201,168,76,0.08);
+    border: 1px dashed rgba(201,168,76,0.3); border-radius: 10px;
+    padding: 14px; display: flex; align-items: center; gap: 12px;
+  }
+  .wallet-reward span { font-size: 1.5rem; }
+  .wallet-reward-text { font-size: 0.85rem; color: var(--warm-white); line-height: 1.4; }
+  .wallet-reward-text strong { color: var(--gold); }
+
+  /* WhatsApp cards */
+  .wa-cards { display: flex; flex-direction: column; gap: 12px; }
+  .wa-card {
+    background: var(--dark2); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px; padding: 16px;
+    border-left: 3px solid var(--gold);
+  }
+  .wa-trigger { font-size: 0.7rem; color: var(--gold); letter-spacing: 1px; text-transform: uppercase; font-weight: 600; margin-bottom: 8px; }
+  .wa-msg { font-size: 0.88rem; color: var(--warm-white); line-height: 1.5; }
+  .wa-card.blue { border-left-color: #4A9EFF; }
+  .wa-card.blue .wa-trigger { color: #4A9EFF; }
+  .wa-card.green { border-left-color: var(--green); }
+  .wa-card.green .wa-trigger { color: var(--green); }
+
+  /* ===== DASHBOARD ===== */
+  #dashboard { background: var(--dark); }
+  .dash-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; margin-top: 50px; }
+  .metric-card {
+    background: var(--dark2); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px; padding: 24px;
+  }
+  .metric-label { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.5px; margin-bottom: 12px; text-transform: uppercase; }
+  .metric-val { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--warm-white); }
+  .metric-val.gold { color: var(--gold); }
+  .metric-change { font-size: 0.78rem; color: var(--green); margin-top: 6px; }
+
+  .dash-table-wrap { margin-top: 32px; background: var(--dark2); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; overflow: hidden; }
+  .dash-table-header { padding: 20px 24px; border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; }
+  .dash-table-header h4 { font-family: 'Playfair Display', serif; font-size: 1.1rem; }
+  .badge-live {
+    background: rgba(76,175,125,0.15); color: var(--green);
+    border: 1px solid rgba(76,175,125,0.3); border-radius: 20px;
+    font-size: 0.72rem; padding: 4px 12px; letter-spacing: 0.5px; font-weight: 600;
+  }
+  .dash-table { width: 100%; border-collapse: collapse; }
+  .dash-table th { padding: 12px 24px; text-align: left; font-size: 0.72rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.05); font-weight: 500; }
+  .dash-table td { padding: 16px 24px; font-size: 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .dash-table tr:last-child td { border-bottom: none; }
+  .days-badge { border-radius: 6px; padding: 3px 10px; font-size: 0.78rem; font-weight: 600; }
+  .days-green { background: rgba(76,175,125,0.12); color: var(--green); }
+  .days-yellow { background: rgba(255,190,70,0.12); color: #FFC043; }
+  .days-red { background: rgba(224,90,90,0.12); color: var(--red); }
+  .ai-flag {
+    background: rgba(201,168,76,0.12); color: var(--gold);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 6px; font-size: 0.72rem; padding: 3px 10px; font-weight: 600;
+  }
+
+  /* ===== RULES ===== */
+  #rules { background: var(--black); }
+  .rules-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-top: 50px; }
+  .rule-card {
+    background: var(--dark2); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px; padding: 28px; position: relative; overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .rule-card:hover { border-color: rgba(201,168,76,0.3); transform: translateY(-3px); }
+  .rule-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+  }
+  .rule-icon { font-size: 2rem; margin-bottom: 16px; }
+  .rule-trigger { font-size: 0.72rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; font-weight: 500; }
+  .rule-card h4 { font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 10px; }
+  .rule-card p { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
+  .rule-num {
+    position: absolute; top: 20px; right: 20px;
+    font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 900;
+    color: rgba(201,168,76,0.08);
+  }
+
+  /* ===== BENEFITS ===== */
+  #benefits { background: var(--dark); }
+  .benefits-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 50px; }
+  .benefit-col h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 24px; }
+  .benefit-col.increase h3 { color: var(--green); }
+  .benefit-col.reduce h3 { color: var(--red); }
+  .benefit-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .benefit-item:last-child { border-bottom: none; }
+  .benefit-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .green .benefit-dot { background: var(--green); }
+  .red .benefit-dot { background: var(--red); }
+  .benefit-item span { color: var(--warm-white); font-size: 0.95rem; }
+
+  /* ===== QR SECTION ===== */
+  #qr { background: var(--black); }
+  .qr-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .qr-box {
+    background: var(--dark2); border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 20px; padding: 40px; text-align: center;
+  }
+  .qr-code {
+    width: 180px; height: 180px; margin: 0 auto 24px;
+    background: white; border-radius: 12px; padding: 12px;
+    display: grid; grid-template-columns: repeat(10,1fr); gap: 2px;
+  }
+  .qr-pixel { background: #0A0806; border-radius: 1px; }
+  .qr-pixel.w { background: white; }
+  .qr-label { font-size: 0.9rem; color: var(--muted); margin-bottom: 8px; }
+  .qr-name { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--gold); margin-bottom: 16px; }
+  .qr-steps { display: flex; flex-direction: column; gap: 20px; }
+  .qr-step { display: flex; gap: 16px; align-items: flex-start; }
+  .qr-step-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; color: var(--gold); font-weight: 700; flex-shrink: 0;
+  }
+  .qr-step h4 { font-size: 0.95rem; margin-bottom: 4px; }
+  .qr-step p { color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
+
+  /* ===== PRICING ===== */
+  #pricing { background: var(--dark); }
+  .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 50px; max-width: 760px; }
+  .price-card {
+    background: var(--dark2); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 36px; position: relative;
+  }
+  .price-card.featured {
+    border-color: rgba(201,168,76,0.4);
+    background: linear-gradient(135deg, #1E1A10, var(--dark2));
+  }
+  .price-tag-best {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: var(--gold); color: var(--black);
+    font-size: 0.7rem; font-weight: 700; padding: 4px 16px; border-radius: 20px;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .price-plan { font-size: 0.8rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; font-weight: 500; }
+  .price-amount { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 700; color: var(--warm-white); }
+  .price-amount span { font-size: 1rem; color: var(--muted); font-family: 'DM Sans', sans-serif; font-weight: 400; }
+  .price-divider { height: 1px; background: rgba(255,255,255,0.06); margin: 24px 0; }
+  .price-features { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .price-features li { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; color: var(--warm-white); }
+  .price-features li::before { content: '✓'; color: var(--gold); font-weight: 700; font-size: 0.85rem; }
+  .price-btn {
+    margin-top: 28px; width: 100%; padding: 13px;
+    border-radius: 8px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.9rem;
+    cursor: pointer; transition: all 0.3s; letter-spacing: 0.3px;
+  }
+  .price-btn.outline { background: transparent; border: 1px solid rgba(201,168,76,0.3); color: var(--gold); }
+  .price-btn.outline:hover { background: rgba(201,168,76,0.08); }
+  .price-btn.solid { background: var(--gold); border: none; color: var(--black); }
+  .price-btn.solid:hover { background: var(--gold-light); }
+
+  /* ===== CTA FOOTER ===== */
+  #cta {
+    background: linear-gradient(135deg, #1A1408, #0A0806);
+    border-top: 1px solid rgba(201,168,76,0.1);
+    padding: 100px 60px; text-align: center;
+  }
+  #cta h2 { font-size: clamp(2rem,4vw,3.5rem); margin-bottom: 16px; }
+  #cta p { color: var(--muted); margin-bottom: 40px; font-size: 1rem; }
+
+  footer {
+    background: var(--black); border-top: 1px solid rgba(255,255,255,0.05);
+    padding: 30px 60px; display: flex; justify-content: space-between; align-items: center;
+  }
+  footer p { color: var(--muted); font-size: 0.82rem; }
+  footer .footer-logo { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 1.1rem; }
+
+  /* Divider */
+  .divider { width: 60px; height: 2px; background: var(--gold); margin: 24px 0; }
+
+  /* Scroll animations */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    nav ul { display: none; }
+    section { padding: 70px 24px; }
+    #hero { padding: 100px 24px 60px; }
+    .hero-stats { display: none; }
+    .problem-inner, .step { grid-template-columns: 1fr; gap: 30px; }
+    .dash-grid { grid-template-columns: repeat(2,1fr); }
+    .rules-grid { grid-template-columns: 1fr; }
+    .benefits-grid { grid-template-columns: 1fr; }
+    .qr-inner { grid-template-columns: 1fr; gap: 40px; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .hero-btns { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Table<span>Loop</span></div>
+  <ul>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#dashboard">Dashboard</a></li>
+    <li><a href="#rules">Automation</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('dashboard').scrollIntoView({behavior:'smooth'})">View Demo</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">AI-Powered Restaurant Marketing</div>
+    <h1>Turn First-Time Guests Into <em>Regulars</em> Automatically.</h1>
+    <p class="hero-sub">AI-powered loyalty and WhatsApp marketing for restaurants. Automatically reward customers, bring them back, and increase repeat visits — without lifting a finger.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">See Live Demo</button>
+      <button class="btn-outline" onclick="document.getElementById('dashboard').scrollIntoView({behavior:'smooth'})">View Dashboard</button>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-card">
+      <div class="stat-num">46%</div>
+      <div class="stat-label">Repeat Customer Rate</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">₹1.8L</div>
+      <div class="stat-label">Campaign Revenue Generated</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">1,248</div>
+      <div class="stat-label">Customers Tracked</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="problem-inner">
+    <div class="reveal">
+      <div class="section-tag">The Problem</div>
+      <div class="problem-stat">70%</div>
+      <div class="problem-desc">of customers never return after their first visit.</div>
+      <div class="divider"></div>
+      <p class="section-sub">Not because the food was bad — but because you had no system to bring them back.</p>
+    </div>
+    <div class="reveal">
+      <div class="problems-list">
+        <div class="problem-item"><span class="problem-icon">😴</span><span class="problem-text">Customers forget your restaurant exists</span></div>
+        <div class="problem-item"><span class="problem-icon">📋</span><span class="problem-text">No loyalty tracking or reward system</span></div>
+        <div class="problem-item"><span class="problem-icon">📣</span><span class="problem-text">No automated marketing follow-up</span></div>
+        <div class="problem-item"><span class="problem-icon">😤</span><span class="problem-text">Manual WhatsApp messaging wastes hours</span></div>
+      </div>
+      <div class="solution-arrow">↓</div>
+      <div class="solution-box">
+        <strong>Our AI system automatically brings customers back.</strong> Every visit is tracked, every milestone is rewarded, and every at-risk customer receives a personalised message — all on autopilot.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="reveal">
+    <div class="section-tag">The System</div>
+    <h2>How <em>TableLoop</em> Works</h2>
+    <p class="section-sub">Three powerful steps that run automatically in the background while you focus on cooking great food.</p>
+  </div>
+
+  <div class="steps">
+    <!-- STEP 1 -->
+    <div class="step reveal">
+      <div class="step-num">01</div>
+      <div class="step-info">
+        <h3>Customer Billing & Points</h3>
+        <p>When a customer pays, their phone number is collected and loyalty points are automatically calculated and assigned to their account.</p>
+        <br>
+        <p style="color:var(--gold); font-size:0.85rem;">₹100 = 10 Points &nbsp;·&nbsp; ₹540 → 54 Points</p>
+      </div>
+      <div class="card-dark">
+        <table class="mini-table">
+          <thead><tr><th>Phone</th><th>Name</th><th>Bill</th><th>Points</th></tr></thead>
+          <tbody>
+            <tr><td>987XXX</td><td>Rahul</td><td>₹540</td><td><span class="points-badge">+54</span></td></tr>
+            <tr><td>989XXX</td><td>Ananya</td><td>₹320</td><td><span class="points-badge">+32</span></td></tr>
+            <tr><td>981XXX</td><td>Karan</td><td>₹890</td><td><span class="points-badge">+89</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step reveal">
+      <div class="step-num">02</div>
+      <div class="step-info">
+        <h3>Loyalty Wallet</h3>
+        <p>Customers automatically accumulate points across every visit. When milestones are reached, rewards are triggered instantly — no manual work needed.</p>
+        <br>
+        <p style="color:var(--gold); font-size:0.85rem;">1,000 Points = Free Coffee ☕</p>
+      </div>
+      <div class="wallet-card">
+        <div class="wallet-header">
+          <div>
+            <div class="wallet-title">Loyalty Wallet</div>
+            <div style="font-size:1rem; font-weight:600; margin-top:4px;">Rahul M.</div>
+          </div>
+          <div class="wallet-logo">TableLoop</div>
+        </div>
+        <div class="wallet-points">1,050</div>
+        <div class="wallet-sub">Total Points Earned</div>
+        <div class="wallet-reward">
+          <span>☕</span>
+          <div class="wallet-reward-text">
+            <strong>Reward Unlocked!</strong><br>
+            1000 Points reached — Free Coffee waiting for you.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step reveal">
+      <div class="step-num">03</div>
+      <div class="step-info">
+        <h3>Automated WhatsApp Marketing</h3>
+        <p>The AI automatically sends personalised WhatsApp messages based on customer behaviour, milestones, and even the weather. Zero manual effort.</p>
+      </div>
+      <div class="wa-cards">
+        <div class="wa-card">
+          <div class="wa-trigger">🎂 Birthday Trigger</div>
+          <div class="wa-msg">🎉 Happy Birthday Rahul! Enjoy a Free Dessert today at Brew Haven Cafe. Show this message at the counter. 🍰</div>
+        </div>
+        <div class="wa-card blue">
+          <div class="wa-trigger">⭐ VIP Customer</div>
+          <div class="wa-msg">⭐ You are now a VIP Guest at Brew Haven! Enjoy 20% OFF on your next visit. You've earned it.</div>
+        </div>
+        <div class="wa-card green">
+          <div class="wa-trigger">🌧 Rainy Day Special</div>
+          <div class="wa-msg">🌧 Rain Special! Hot Coffee + Brownie combo at 15% OFF today only. Stay warm with us!</div>
+        </div>
+        <div class="wa-card" style="border-left-color:#E05A5A;">
+          <div class="wa-trigger" style="color:#E05A5A;">30 Day Inactive</div>
+          <div class="wa-msg">We miss you! It's been a while — come back and enjoy 15% OFF your next meal. 😊</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard">
+  <div class="reveal">
+    <div class="section-tag">Admin Dashboard</div>
+    <h2>Your Restaurant <em>Control Centre</em></h2>
+    <p class="section-sub">Real-time visibility into every customer, campaign, and revenue metric — all in one place.</p>
+  </div>
+
+  <div class="dash-grid reveal">
+    <div class="metric-card">
+      <div class="metric-label">Total Customers</div>
+      <div class="metric-val gold">1,248</div>
+      <div class="metric-change">↑ 12% this month</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Repeat Customers</div>
+      <div class="metric-val">46%</div>
+      <div class="metric-change">↑ 8% vs last month</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Loyalty Points Issued</div>
+      <div class="metric-val">84,000</div>
+      <div class="metric-change">↑ Active engagement</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Campaign Revenue</div>
+      <div class="metric-val gold">₹1,82,000</div>
+      <div class="metric-change">↑ From WhatsApp alone</div>
+    </div>
+  </div>
+
+  <div class="dash-table-wrap reveal">
+    <div class="dash-table-header">
+      <h4>Customer Database</h4>
+      <span class="badge-live">● Live Tracking</span>
+    </div>
+    <table class="dash-table">
+      <thead>
+        <tr>
+          <th>Name</th><th>Phone</th><th>Points</th><th>Last Visit</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Rahul M.</td>
+          <td style="color:var(--muted)">987XXX</td>
+          <td><span class="points-badge">1,050</span></td>
+          <td><span class="days-badge days-green">12 days ago</span></td>
+          <td style="color:var(--green); font-size:0.82rem;">Active ✓</td>
+        </tr>
+        <tr>
+          <td>Ananya S.</td>
+          <td style="color:var(--muted)">989XXX</td>
+          <td><span class="points-badge">450</span></td>
+          <td><span class="days-badge days-green">3 days ago</span></td>
+          <td style="color:var(--green); font-size:0.82rem;">Active ✓</td>
+        </tr>
+        <tr>
+          <td>Karan P.</td>
+          <td style="color:var(--muted)">981XXX</td>
+          <td><span class="points-badge">210</span></td>
+          <td><span class="days-badge days-red">41 days ago</span></td>
+          <td><span class="ai-flag">🤖 AI Coupon Sent</span></td>
+        </tr>
+        <tr>
+          <td>Priya K.</td>
+          <td style="color:var(--muted)">982XXX</td>
+          <td><span class="points-badge">780</span></td>
+          <td><span class="days-badge days-yellow">18 days ago</span></td>
+          <td style="color:#FFC043; font-size:0.82rem;">At Risk ⚠</td>
+        </tr>
+        <tr>
+          <td>Arjun T.</td>
+          <td style="color:var(--muted)">983XXX</td>
+          <td><span class="points-badge">1,340</span></td>
+          <td><span class="days-badge days-green">5 days ago</span></td>
+          <td style="color:var(--gold); font-size:0.82rem;">⭐ VIP</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- AUTOMATION RULES -->
+<section id="rules">
+  <div class="reveal">
+    <div class="section-tag">Smart Automation</div>
+    <h2>Rules That Run <em>On Autopilot</em></h2>
+    <p class="section-sub">Set your rules once. The AI handles everything else — every trigger, every message, every reward.</p>
+  </div>
+  <div class="rules-grid">
+    <div class="rule-card reveal">
+      <div class="rule-num">1</div>
+      <div class="rule-icon">🎂</div>
+      <div class="rule-trigger">Trigger: Birthday</div>
+      <h4>Free Dessert Gift</h4>
+      <p>Automatically sends a birthday message with a free dessert offer on the customer's birthday.</p>
+    </div>
+    <div class="rule-card reveal">
+      <div class="rule-num">2</div>
+      <div class="rule-icon">☕</div>
+      <div class="rule-trigger">Trigger: 1,000 Points Reached</div>
+      <h4>Free Coffee Reward</h4>
+      <p>When a customer hits 1,000 loyalty points, they receive a free coffee redemption automatically.</p>
+    </div>
+    <div class="rule-card reveal">
+      <div class="rule-num">3</div>
+      <div class="rule-icon">⭐</div>
+      <div class="rule-trigger">Trigger: ₹5,000+ Total Spend</div>
+      <h4>VIP Status & Special Offers</h4>
+      <p>High-value customers are automatically upgraded to VIP and receive exclusive 20% discount offers.</p>
+    </div>
+    <div class="rule-card reveal">
+      <div class="rule-num">4</div>
+      <div class="rule-icon">💌</div>
+      <div class="rule-trigger">Trigger: 30 Days No Visit</div>
+      <h4>15% Comeback Coupon</h4>
+      <p>Inactive customers get a personalised win-back message with a discount to bring them back.</p>
+    </div>
+    <div class="rule-card reveal">
+      <div class="rule-num">5</div>
+      <div class="rule-icon">🌧</div>
+      <div class="rule-trigger">Trigger: Rainy Weather</div>
+      <h4>Hot Combo Promotion</h4>
+      <p>AI detects rain in your city and automatically sends a cosy combo deal to all customers.</p>
+    </div>
+    <div class="rule-card reveal" style="border-style:dashed; border-color:rgba(201,168,76,0.2);">
+      <div class="rule-num">+</div>
+      <div class="rule-icon">⚙️</div>
+      <div class="rule-trigger">Custom Rules</div>
+      <h4>Build Your Own</h4>
+      <p>Create unlimited custom automation rules tailored to your restaurant's unique promotions and events.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section id="benefits">
+  <div class="reveal">
+    <div class="section-tag">Why TableLoop</div>
+    <h2>Everything You <em>Gain.</em> Nothing You <em>Lose.</em></h2>
+  </div>
+  <div class="benefits-grid">
+    <div class="benefit-col increase reveal">
+      <h3>↑ Increase</h3>
+      <div class="benefit-item green"><div class="benefit-dot"></div><span>Repeat customer visits</span></div>
+      <div class="benefit-item green"><div class="benefit-dot"></div><span>Customer lifetime value</span></div>
+      <div class="benefit-item green"><div class="benefit-dot"></div><span>Word-of-mouth referrals</span></div>
+      <div class="benefit-item green"><div class="benefit-dot"></div><span>Revenue from campaigns</span></div>
+    </div>
+    <div class="benefit-col reduce reveal">
+      <h3>↓ Reduce</h3>
+      <div class="benefit-item red"><div class="benefit-dot"></div><span>Manual marketing effort</span></div>
+      <div class="benefit-item red"><div class="benefit-dot"></div><span>Lost and forgotten customers</span></div>
+      <div class="benefit-item red"><div class="benefit-dot"></div><span>Empty tables on slow days</span></div>
+      <div class="benefit-item red"><div class="benefit-dot"></div><span>Time wasted on WhatsApp blasts</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- QR LOYALTY SIGNUP -->
+<section id="qr">
+  <div class="qr-inner">
+    <div class="reveal">
+      <div class="section-tag">Instant Onboarding</div>
+      <h2>Join Loyalty with a <em>QR Scan</em></h2>
+      <p class="section-sub">Place the QR code at your billing counter, on tables, or on the menu. Customers scan, enter their number, and are instantly enrolled.</p>
+      <div class="divider"></div>
+      <div class="qr-steps">
+        <div class="qr-step">
+          <div class="qr-step-num">1</div>
+          <div><h4>Customer Scans QR Code</h4><p>Placed at counter, table, or menu. Takes 5 seconds.</p></div>
+        </div>
+        <div class="qr-step">
+          <div class="qr-step-num">2</div>
+          <div><h4>Enters Phone Number</h4><p>Simple form — name, number, birthday. Done.</p></div>
+        </div>
+        <div class="qr-step">
+          <div class="qr-step-num">3</div>
+          <div><h4>Automatically Enrolled</h4><p>Points start accumulating from their very first visit.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="qr-box reveal">
+      <div class="qr-label">Scan to Join Our Loyalty Program</div>
+      <div class="qr-name">Brew Haven Cafe ☕</div>
+      <svg width="180" height="180" viewBox="0 0 180 180" style="margin:0 auto 20px;display:block;background:white;border-radius:12px;padding:10px">
+        <!-- QR Code SVG simulation -->
+        <rect width="180" height="180" fill="white"/>
+        <!-- Corner squares -->
+        <rect x="10" y="10" width="40" height="40" fill="#0A0806" rx="3"/>
+        <rect x="16" y="16" width="28" height="28" fill="white" rx="1"/>
+        <rect x="21" y="21" width="18" height="18" fill="#0A0806" rx="1"/>
+        <rect x="130" y="10" width="40" height="40" fill="#0A0806" rx="3"/>
+        <rect x="136" y="16" width="28" height="28" fill="white" rx="1"/>
+        <rect x="141" y="21" width="18" height="18" fill="#0A0806" rx="1"/>
+        <rect x="10" y="130" width="40" height="40" fill="#0A0806" rx="3"/>
+        <rect x="16" y="136" width="28" height="28" fill="white" rx="1"/>
+        <rect x="21" y="141" width="18" height="18" fill="#0A0806" rx="1"/>
+        <!-- Data dots pattern -->
+        <rect x="60" y="10" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="76" y="10" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="92" y="10" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="108" y="10" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="60" y="26" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="108" y="26" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="68" y="42" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="84" y="42" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="100" y="42" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="10" y="60" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="26" y="60" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="42" y="60" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="60" y="60" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="76" y="60" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="100" y="68" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="116" y="60" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="132" y="60" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="148" y="60" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="164" y="60" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="18" y="76" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="50" y="76" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="68" y="76" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="84" y="76" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="116" y="76" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="148" y="76" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="10" y="92" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="34" y="92" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="60" y="92" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="100" y="92" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="132" y="92" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="156" y="92" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="18" y="108" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="42" y="108" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="76" y="108" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="108" y="108" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="140" y="108" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="164" y="108" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="60" y="130" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="84" y="130" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="108" y="130" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="132" y="130" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="156" y="130" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="68" y="148" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="92" y="148" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="116" y="148" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="148" y="148" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="60" y="164" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="84" y="164" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="108" y="164" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="140" y="164" width="8" height="8" fill="#0A0806" rx="1"/>
+        <rect x="164" y="164" width="8" height="8" fill="#0A0806" rx="1"/>
+        <!-- Center logo -->
+        <rect x="78" y="78" width="24" height="24" fill="#C9A84C" rx="4"/>
+        <text x="90" y="93" text-anchor="middle" fill="white" font-size="10" font-weight="bold">T</text>
+      </svg>
+      <p style="color:var(--muted); font-size:0.82rem;">Scan with any camera · No app needed</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="reveal">
+    <div class="section-tag">Pricing</div>
+    <h2>Simple, <em>Transparent</em> Pricing</h2>
+    <p class="section-sub">No hidden fees. Cancel anytime. Start bringing customers back from day one.</p>
+  </div>
+  <div class="pricing-grid">
+    <div class="price-card reveal">
+      <div class="price-plan">Starter</div>
+      <div class="price-amount">₹1,999 <span>/ month</span></div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>Loyalty points system</li>
+        <li>WhatsApp campaigns</li>
+        <li>Customer database</li>
+        <li>QR code signup</li>
+        <li>Basic analytics</li>
+      </ul>
+      <button class="price-btn outline">Get Started</button>
+    </div>
+    <div class="price-card featured reveal">
+      <div class="price-tag-best">Most Popular</div>
+      <div class="price-plan">Growth</div>
+      <div class="price-amount">₹3,999 <span>/ month</span></div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>Everything in Starter</li>
+        <li>AI-powered promotions</li>
+        <li>VIP customer tracking</li>
+        <li>Advanced automation rules</li>
+        <li>Birthday & weather triggers</li>
+        <li>Revenue analytics dashboard</li>
+      </ul>
+      <button class="price-btn solid">Get Started</button>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="reveal">
+    <div class="section-tag" style="justify-content:center;">Ready to Grow?</div>
+    <h2>This system automatically brings your<br><em>customers back</em> — without you doing anything.</h2>
+    <p>Join 200+ restaurants already using TableLoop to fill their tables every day.</p>
+    <div style="display:flex; gap:16px; justify-content:center;">
+      <button class="btn-primary" style="font-size:1rem; padding:16px 40px;">Book a Free Demo</button>
+      <button class="btn-outline" style="font-size:1rem; padding:16px 40px;">Call Us Now</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">TableLoop</div>
+  <p>© 2024 TableLoop · AI Loyalty & Marketing for Restaurants</p>
+  <p style="color:var(--gold); font-size:0.82rem;">Made for Restaurant Owners 🍽</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting) { e.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Animate counter numbers
+  function animateCounter(el, target) {
+    let start = 0;
+    const step = target / 60;
+    const interval = setInterval(() => {
+      start += step;
+      if(start >= target) { el.textContent = target.toLocaleString('en-IN'); clearInterval(interval); }
+      else { el.textContent = Math.floor(start).toLocaleString('en-IN'); }
+    }, 20);
+  }
+
+  // Observe metric cards
+  const metricObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting && !e.target.dataset.animated) {
+        e.target.dataset.animated = 'true';
+        const vals = e.target.querySelectorAll('.metric-val');
+        // just add a subtle highlight
+        vals.forEach(v => { v.style.transition = 'color 0.5s'; });
+      }
+    });
+  }, {threshold: 0.5});
+  document.querySelectorAll('.metric-card').forEach(el => metricObserver.observe(el));
+</script>
+</body>
+</html>
